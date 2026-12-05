@@ -340,7 +340,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1350,7 +1350,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1600,7 +1600,7 @@ dependencies = [
  "getrandom 0.4.2",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1909,9 +1909,9 @@ dependencies = [
 
 [[package]]
 name = "tonic-xds"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2329df0460df08a98af7b1b9df0d49f469281c5c29559126e595f589039b141"
+checksum = "2580c04054aa820ca46beb6b09802f0dfce316a4a054bf58758436c4af1e6b36"
 dependencies = [
  "arc-swap",
  "backoff",
@@ -2343,9 +2343,9 @@ dependencies = [
 
 [[package]]
 name = "xds-client"
-version = "0.1.0-alpha.5"
+version = "0.1.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "08034da5e39de303d8deaa5c597568fefa51ce99171a6ab40bac711de1f3b402"
+checksum = "615b1bff59ed14a5cdd64c3cb2e63f9e813afa9ac87710f720a00ae88560e67a"
 dependencies = [
  "bytes",
  "envoy-types",
