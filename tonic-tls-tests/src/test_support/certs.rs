@@ -1,3 +1,4 @@
+use super::rustls_crypto_provider;
 use rcgen::{CertificateParams, CertifiedIssuer, Issuer, KeyPair};
 use rustls::{
     ClientConfig, RootCertStore, ServerConfig,
@@ -19,12 +20,11 @@ pub(crate) fn roots(certs: &[&rcgen::Certificate]) -> RootCertStore {
 }
 
 pub(crate) fn base_config(certs: &[&rcgen::Certificate]) -> ClientConfig {
-    let mut config =
-        ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_root_certificates(roots(certs))
-            .with_no_client_auth();
+    let mut config = ClientConfig::builder_with_provider(rustls_crypto_provider().into())
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots(certs))
+        .with_no_client_auth();
     config.alpn_protocols = vec![tonic_tls::ALPN_H2.to_vec()];
     config
 }
@@ -87,7 +87,7 @@ pub(crate) fn snapshot(
 
 pub(crate) fn server_config(chain: &[&rcgen::Certificate], key: &KeyPair) -> Arc<ServerConfig> {
     Arc::new(
-        ServerConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
+        ServerConfig::builder_with_provider(rustls_crypto_provider().into())
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()

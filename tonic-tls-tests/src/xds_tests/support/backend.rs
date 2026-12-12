@@ -1,4 +1,4 @@
-use crate::test_support::{backend::ServerBackend, certs::roots};
+use crate::test_support::{backend::ServerBackend, certs::roots, rustls_crypto_provider};
 use openssl::{
     pkey::PKey,
     ssl::{SslConnector, SslMethod, SslVerifyMode},
@@ -40,11 +40,10 @@ impl TestBackend for Rustls {
         trusted: &[&rcgen::Certificate],
         identity: Option<(&rcgen::Certificate, &rcgen::KeyPair)>,
     ) -> Connector<Self::TlsStream> {
-        let builder =
-            ClientConfig::builder_with_provider(rustls::crypto::ring::default_provider().into())
-                .with_safe_default_protocol_versions()
-                .unwrap()
-                .with_root_certificates(roots(trusted));
+        let builder = ClientConfig::builder_with_provider(rustls_crypto_provider().into())
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_root_certificates(roots(trusted));
         let mut config = match identity {
             Some((cert, key)) => builder
                 .with_client_auth_cert(

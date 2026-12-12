@@ -1,6 +1,9 @@
 use super::super::support::{TestProvider, wait_for_snapshot};
 use crate::{
-    test_support::certs::{base_config, identity, roots},
+    test_support::{
+        certs::{base_config, identity, roots},
+        rustls_crypto_provider,
+    },
     tests::{create_listener_server, make_test_cert},
 };
 use rustls::{
@@ -29,7 +32,7 @@ fn server_config(
     key: &rcgen::KeyPair,
     clients: &[&rcgen::Certificate],
 ) -> Arc<ServerConfig> {
-    let crypto = Arc::new(rustls::crypto::ring::default_provider());
+    let crypto = Arc::new(rustls_crypto_provider());
     let verifier =
         WebPkiClientVerifier::builder_with_provider(Arc::new(roots(clients)), crypto.clone())
             .build()

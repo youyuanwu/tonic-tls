@@ -75,86 +75,70 @@ impl EndpointUpdates {
 }
 
 fn resource<T: Message + Name>(message: T) -> Any {
-    Any {
-        type_url: T::type_url(),
-        value: message.encode_to_vec(),
-    }
+    let mut resource = Any::default();
+    resource.type_url = T::type_url();
+    resource.value = message.encode_to_vec();
+    resource
 }
 
 fn endpoint_resource(addresses: impl IntoIterator<Item = SocketAddr>) -> Any {
-    resource(ClusterLoadAssignment {
-        cluster_name: CLUSTER.into(),
-        endpoints: vec![LocalityLbEndpoints {
-            lb_endpoints: addresses
-                .into_iter()
-                .map(|address| LbEndpoint {
-                    host_identifier: Some(HostIdentifier::Endpoint(Endpoint {
-                        address: Some(Address {
-                            address: Some(AddressKind::SocketAddress(SocketAddress {
-                                address: address.ip().to_string(),
-                                port_specifier: Some(PortSpecifier::PortValue(
-                                    address.port().into(),
-                                )),
-                                ..Default::default()
-                            })),
-                        }),
-                        ..Default::default()
-                    })),
-                    ..Default::default()
-                })
-                .collect(),
-            ..Default::default()
-        }],
-        ..Default::default()
-    })
+    let mut locality = LocalityLbEndpoints::default();
+    locality.lb_endpoints = addresses
+        .into_iter()
+        .map(|address| {
+            let mut socket_address = SocketAddress::default();
+            socket_address.address = address.ip().to_string();
+            socket_address.port_specifier = Some(PortSpecifier::PortValue(address.port().into()));
+            let mut endpoint_address = Address::default();
+            endpoint_address.address = Some(AddressKind::SocketAddress(socket_address));
+            let mut endpoint = Endpoint::default();
+            endpoint.address = Some(endpoint_address);
+            let mut lb_endpoint = LbEndpoint::default();
+            lb_endpoint.host_identifier = Some(HostIdentifier::Endpoint(endpoint));
+            lb_endpoint
+        })
+        .collect();
+    let mut assignment = ClusterLoadAssignment::default();
+    assignment.cluster_name = CLUSTER.into();
+    assignment.endpoints = vec![locality];
+    resource(assignment)
 }
 
 fn discovery_response(resource: Any, version: u64) -> DiscoveryResponse {
-    DiscoveryResponse {
-        version_info: version.to_string(),
-        type_url: resource.type_url.clone(),
-        resources: vec![resource],
-        ..Default::default()
-    }
+    let mut response = DiscoveryResponse::default();
+    response.version_info = version.to_string();
+    response.type_url = resource.type_url.clone();
+    response.resources = vec![resource];
+    response
 }
 
 impl Ads {
     fn new(address: SocketAddr) -> Self {
-        let manager = HttpConnectionManager {
-            route_specifier: Some(RouteSpecifier::RouteConfig(RouteConfiguration {
-                name: "routes".into(),
-                virtual_hosts: vec![VirtualHost {
-                    name: "service".into(),
-                    domains: vec!["*".into()],
-                    routes: vec![Route {
-                        r#match: Some(RouteMatch {
-                            path_specifier: Some(PathSpecifier::Prefix("/".into())),
-                            ..Default::default()
-                        }),
-                        action: Some(Action::Route(RouteAction {
-                            cluster_specifier: Some(ClusterSpecifier::Cluster(CLUSTER.into())),
-                            ..Default::default()
-                        })),
-                        ..Default::default()
-                    }],
-                    ..Default::default()
-                }],
-                ..Default::default()
-            })),
-            ..Default::default()
-        };
-        let listener = Listener {
-            name: LISTENER.into(),
-            api_listener: Some(ApiListener {
-                api_listener: Some(resource(manager)),
-            }),
-            ..Default::default()
-        };
-        let cluster = Cluster {
-            name: CLUSTER.into(),
-            cluster_discovery_type: Some(ClusterDiscoveryType::Type(DiscoveryType::Eds as i32)),
-            ..Default::default()
-        };
+        let mut route_match = RouteMatch::default();
+        route_match.path_specifier = Some(PathSpecifier::Prefix("/".into()));
+        let mut route_action = RouteAction::default();
+        route_action.cluster_specifier = Some(ClusterSpecifier::Cluster(CLUSTER.into()));
+        let mut route = Route::default();
+        route.r#match = Some(route_match);
+        route.action = Some(Action::Route(route_action));
+        let mut virtual_host = VirtualHost::default();
+        virtual_host.name = "service".into();
+        virtual_host.domains = vec!["*".into()];
+        virtual_host.routes = vec![route];
+        let mut route_config = RouteConfiguration::default();
+        route_config.name = "routes".into();
+        route_config.virtual_hosts = vec![virtual_host];
+        let mut manager = HttpConnectionManager::default();
+        manager.route_specifier = Some(RouteSpecifier::RouteConfig(route_config));
+        let mut api_listener = ApiListener::default();
+        api_listener.api_listener = Some(resource(manager));
+        let mut listener = Listener::default();
+        listener.name = LISTENER.into();
+        listener.api_listener = Some(api_listener);
+        let mut cluster = Cluster::default();
+        cluster.name = CLUSTER.into();
+        cluster.cluster_discovery_type =
+            Some(ClusterDiscoveryType::Type(DiscoveryType::Eds as i32));
         let (endpoints, _) = watch::channel(EndpointSnapshot {
             version: 1,
             resource: endpoint_resource([address]),

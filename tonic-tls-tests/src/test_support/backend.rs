@@ -1,4 +1,4 @@
-use super::certs::roots;
+use super::{certs::roots, rustls_crypto_provider};
 use crate::helloworld::HelloRequest;
 use futures::Stream;
 use openssl::{
@@ -47,7 +47,7 @@ impl ServerBackend for Rustls {
         key: &rcgen::KeyPair,
         clients: Option<&[&rcgen::Certificate]>,
     ) -> Self::Incoming {
-        let crypto = Arc::new(rustls::crypto::ring::default_provider());
+        let crypto = Arc::new(rustls_crypto_provider());
         let builder = ServerConfig::builder_with_provider(crypto.clone())
             .with_safe_default_protocol_versions()
             .unwrap();
