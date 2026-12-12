@@ -328,6 +328,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "envoy-types"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9bbd03169a4de9f7e1e91f704f806884f2f3e34e53310f41ab50e8924ebbc221"
+dependencies = [
+ "futures-core",
+ "prost",
+ "tonic",
+ "tonic-prost",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -497,9 +509,9 @@ dependencies = [
 
 [[package]]
 name = "h2"
-version = "0.4.15"
+version = "0.4.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cb093c84e8bd9b188d4c4a8cb6579fc016968d14c99882163cd3ff402a4f155"
+checksum = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -588,9 +600,9 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
 name = "hyper"
-version = "1.13.0"
+version = "1.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "229c6ff5584df4c6becbfe00567128bac768c8cd32ebc8a8366bd81ed072e8f3"
+checksum = "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -1267,9 +1279,9 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "rcgen"
-version = "0.14.10"
+version = "0.14.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
+checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
 dependencies = [
  "pem",
  "ring",
@@ -1355,9 +1367,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.49"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
  "once_cell",
  "ring",
@@ -1395,12 +1407,9 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 
 [[package]]
 name = "schannel"
-version = "0.1.30"
+version = "0.1.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cb23c424d8ee841bb4d813677ca237e2a610067d594fec130f87d6093495ab5"
-dependencies = [
- "windows-sys 0.61.2",
-]
+checksum = "9d6a5ee0111f29595ffb95fc780133e0761a4482075b081b45b35a75aa526078"
 
 [[package]]
 name = "scopeguard"
@@ -1856,7 +1865,7 @@ version = "0.1.0"
 dependencies = [
  "arc-swap",
  "async-stream",
- "envoy-types",
+ "envoy-types 0.8.0",
  "futures",
  "hyper-util",
  "native-tls",
@@ -1917,7 +1926,7 @@ dependencies = [
  "backoff",
  "bytes",
  "dashmap",
- "envoy-types",
+ "envoy-types 0.7.7",
  "fastrand",
  "futures-core",
  "futures-util",
@@ -2348,7 +2357,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "615b1bff59ed14a5cdd64c3cb2e63f9e813afa9ac87710f720a00ae88560e67a"
 dependencies = [
  "bytes",
- "envoy-types",
+ "envoy-types 0.7.7",
  "http",
  "prost",
  "rand 0.10.4",

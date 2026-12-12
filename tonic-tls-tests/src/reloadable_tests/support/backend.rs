@@ -1,5 +1,5 @@
 use crate::helloworld::HelloRequest;
-use crate::test_support::{backend::ServerBackend, certs::base_config};
+use crate::test_support::{backend::ServerBackend, certs::base_config, rustls_crypto_provider};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -147,7 +147,7 @@ impl TestServerBackend for Rustls {
     type ServerFactory = tonic_tls_xds::rustls::TlsAcceptorFactory;
 
     fn server_factory(config: tonic_tls_xds::ServerConfig) -> Self::ServerFactory {
-        Self::ServerFactory::new(config, Arc::new(rustls::crypto::ring::default_provider()))
+        Self::ServerFactory::new(config, Arc::new(rustls_crypto_provider()))
     }
 
     fn peer_leaf(

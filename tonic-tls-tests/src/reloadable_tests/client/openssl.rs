@@ -1,7 +1,8 @@
 use super::super::support::backend::assert_openssl_verification_error as assert_verification_error;
 use crate::{
-    test_support::certs::{
-        ca, ca_params, crl, identity, roots, server_cert, server_config, snapshot,
+    test_support::{
+        certs::{ca, ca_params, crl, identity, roots, server_cert, server_config, snapshot},
+        rustls_crypto_provider,
     },
     tests::make_test_cert,
 };
@@ -233,7 +234,7 @@ async fn snapshot_identity_replaces_base_key_algorithm_and_entire_chain() {
     let (direct, direct_key) = server_cert(&root);
     let direct_data =
         CertificateData::new(None, Some(identity(&direct, &direct_key)), None).unwrap();
-    let crypto = Arc::new(rustls::crypto::ring::default_provider());
+    let crypto = Arc::new(rustls_crypto_provider());
     let verifier = rustls::server::WebPkiClientVerifier::builder_with_provider(
         Arc::new(roots(&[root.as_ref()])),
         crypto.clone(),
@@ -395,10 +396,10 @@ async fn raw_connections_cache_contexts_preserve_snapshots_and_never_resume() {
     ));
     assert_exchange(&mut next, &mut peer).await;
     assert!(!next.ssl().session_reused());
-    assert_eq!(
+    assert!(matches!(
         peer.get_ref().1.handshake_kind(),
-        Some(rustls::HandshakeKind::Full)
-    );
+        Some(rustls::HandshakeKind::Full | rustls::HandshakeKind::FullWithHelloRetryRequest)
+    ));
     let roots_only = CertificateData::new(Some(second.pem().into_bytes()), None, None).unwrap();
     let rotated = TlsConnector::new(&base, &roots_only).unwrap();
     let (new_client, _) = connect_pair(&rotated, server2.clone(), "localhost")

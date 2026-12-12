@@ -1,5 +1,5 @@
 use super::{RotationGreeter, assert_hello};
-use crate::helloworld;
+use crate::{helloworld, test_support::rustls_crypto_provider};
 use arc_swap::ArcSwap;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::ResolvesServerCert;
@@ -57,13 +57,12 @@ fn make_certified_key(
 fn create_reloadable_acceptor(
     resolver: Arc<ReloadableResolver>,
 ) -> Arc<tokio_rustls::rustls::ServerConfig> {
-    let mut config = tokio_rustls::rustls::ServerConfig::builder_with_provider(
-        tokio_rustls::rustls::crypto::ring::default_provider().into(),
-    )
-    .with_safe_default_protocol_versions()
-    .unwrap()
-    .with_no_client_auth()
-    .with_cert_resolver(resolver);
+    let mut config =
+        tokio_rustls::rustls::ServerConfig::builder_with_provider(rustls_crypto_provider().into())
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_cert_resolver(resolver);
     config.alpn_protocols = vec![tonic_tls::ALPN_H2.to_vec()];
     Arc::new(config)
 }
@@ -77,7 +76,9 @@ async fn connect_rustls_channel(
     let url = format!("https://{addr}");
     let mut root_cert_store = RootCertStore::empty();
     root_cert_store.add(cert.clone()).unwrap();
-    let mut config = ClientConfig::builder()
+    let mut config = ClientConfig::builder_with_provider(rustls_crypto_provider().into())
+        .with_safe_default_protocol_versions()
+        .unwrap()
         .with_root_certificates(root_cert_store)
         .with_no_client_auth();
     config.alpn_protocols = vec![tonic_tls::ALPN_H2.to_vec()];

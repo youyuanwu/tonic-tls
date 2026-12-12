@@ -38,6 +38,7 @@ openssl = { workspace = true, optional = true }
 openssl-ktls = { workspace = true, optional = true, features = ["tokio"], default-features = false }
 
 # schannel
+[target.'cfg(windows)'.dependencies]
 tokio-schannel = { workspace = true, optional = true}
 schannel = { workspace = true, optional = true }
 

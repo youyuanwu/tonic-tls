@@ -1,3 +1,4 @@
+use crate::test_support::rustls_crypto_provider;
 use rustls::{ClientConfig, RootCertStore, pki_types::PrivateKeyDer};
 use std::sync::Arc;
 use tonic_tls_xds::{CertificateData, Identity};
@@ -28,7 +29,7 @@ fn rustls_client_factory_rejects_empty_chain_with_unknown_key_consistency() {
             &self,
             key: PrivateKeyDer<'static>,
         ) -> Result<Arc<dyn rustls::sign::SigningKey>, rustls::Error> {
-            let key = rustls::crypto::ring::default_provider()
+            let key = rustls_crypto_provider()
                 .key_provider
                 .load_private_key(key)?;
             Ok(Arc::new(SigningKey(key)))
@@ -36,7 +37,7 @@ fn rustls_client_factory_rejects_empty_chain_with_unknown_key_consistency() {
     }
 
     // The wrapper deliberately omits public_key(), making rustls skip key matching.
-    let mut crypto = rustls::crypto::ring::default_provider();
+    let mut crypto = rustls_crypto_provider();
     crypto.key_provider = &KeyProvider;
     let base = ClientConfig::builder_with_provider(Arc::new(crypto))
         .with_safe_default_protocol_versions()

@@ -4,7 +4,10 @@ use super::super::support::{
 };
 use super::{acceptor, chain_identity, client_config};
 use crate::{
-    test_support::certs::{base_config, ca, ca_params, crl, identity, roots, server_cert},
+    test_support::{
+        certs::{base_config, ca, ca_params, crl, identity, roots, server_cert},
+        rustls_crypto_provider,
+    },
     tests::make_test_cert,
 };
 use rcgen::{CertifiedIssuer, KeyPair};
@@ -22,7 +25,7 @@ use tonic_tls::TlsAcceptor;
 use tonic_tls_xds::{CertificateData, ClientAuth, ServerConfig as ManagedConfig};
 
 fn crypto() -> Arc<rustls::crypto::CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(rustls_crypto_provider())
 }
 
 async fn handshake<A: TlsAcceptor<DuplexStream>>(
@@ -267,10 +270,12 @@ pub(super) async fn full_handshakes_before_and_after_rotation<B: TestServerBacke
             let mut client = client.unwrap();
             exchange(&mut client, &mut server_stream.unwrap()).await;
             assert_eq!(client.get_ref().1.protocol_version(), Some(version.version));
-            assert_eq!(
+            assert!(matches!(
                 client.get_ref().1.handshake_kind(),
-                Some(rustls::HandshakeKind::Full)
-            );
+                Some(
+                    rustls::HandshakeKind::Full | rustls::HandshakeKind::FullWithHelloRetryRequest
+                )
+            ));
             let expected = if rotation == 2 {
                 &rotated_server
             } else {
