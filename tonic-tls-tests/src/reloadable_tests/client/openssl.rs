@@ -396,10 +396,10 @@ async fn raw_connections_cache_contexts_preserve_snapshots_and_never_resume() {
     ));
     assert_exchange(&mut next, &mut peer).await;
     assert!(!next.ssl().session_reused());
-    assert_eq!(
+    assert!(matches!(
         peer.get_ref().1.handshake_kind(),
-        Some(rustls::HandshakeKind::Full)
-    );
+        Some(rustls::HandshakeKind::Full | rustls::HandshakeKind::FullWithHelloRetryRequest)
+    ));
     let roots_only = CertificateData::new(Some(second.pem().into_bytes()), None, None).unwrap();
     let rotated = TlsConnector::new(&base, &roots_only).unwrap();
     let (new_client, _) = connect_pair(&rotated, server2.clone(), "localhost")

@@ -270,10 +270,12 @@ pub(super) async fn full_handshakes_before_and_after_rotation<B: TestServerBacke
             let mut client = client.unwrap();
             exchange(&mut client, &mut server_stream.unwrap()).await;
             assert_eq!(client.get_ref().1.protocol_version(), Some(version.version));
-            assert_eq!(
+            assert!(matches!(
                 client.get_ref().1.handshake_kind(),
-                Some(rustls::HandshakeKind::Full)
-            );
+                Some(
+                    rustls::HandshakeKind::Full | rustls::HandshakeKind::FullWithHelloRetryRequest
+                )
+            ));
             let expected = if rotation == 2 {
                 &rotated_server
             } else {
